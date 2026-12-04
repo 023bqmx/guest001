@@ -12,5 +12,5 @@ COPY --from=build /app /app
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node
 EXPOSE 3000
-VOLUME ["/app/data"]
+# Persistent data lives in /app/data: mount a volume there (Railway Volume, or docker -v bom-data:/app/data)
 CMD ["node", "server/index.js"]
