@@ -1,0 +1,19 @@
+# Netlify hosts the static React build. The Express API runs on a separate Node host;
+# set BACKEND_URL in the redirect below to that host so /api stays same-origin (cookies + CSRF keep working).
+[build]
+  command = "npm run build"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://BACKEND_URL/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
