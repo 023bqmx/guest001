@@ -105,8 +105,6 @@ export function AccountDetailPage() {
             <div><dt>เลขบัญชี</dt><dd className="mono">{a.accountNumber} <button type="button" className="icon-btn" aria-label="คัดลอก" onClick={async () => (await copyText(a.accountNumber)) && toast('คัดลอกแล้ว')}><IconCopy size={16} /></button></dd></div>
             <div><dt>เงินในบัญชี</dt><dd className="strong">{baht(a.accountBalance)}</dd></div>
             <div><dt>เงินสดในมือ</dt><dd>{baht(a.cashBalance)}</dd></div>
-            <div><dt>เบอร์ติดต่อ</dt><dd>{a.phone || '—'}</dd></div>
-            <div><dt>อีเมล</dt><dd>{a.email || '—'}</dd></div>
             <div><dt>สร้างเมื่อ</dt><dd>{thaiDateTime(a.createdAt)}</dd></div>
             <div><dt>PIN</dt><dd>{a.mustChangePin ? 'รอผู้ใช้เปลี่ยน PIN ครั้งแรก' : 'ตั้งค่าแล้ว'}{a.locked && <span className="tag tag-red">ล็อกชั่วคราว</span>}</dd></div>
           </dl>

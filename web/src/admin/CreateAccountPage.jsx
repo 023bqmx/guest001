@@ -16,7 +16,7 @@ export function CreateAccountPage() {
   const [params] = useSearchParams();
   const requestId = params.get('request') ? Number(params.get('request')) : undefined;
   const toast = useToast();
-  const [f, setF] = useState({ fullName: '', phone: '', email: '', pin: randomPin(), initialCash: '', initialBalance: '' });
+  const [f, setF] = useState({ fullName: '', pin: randomPin(), initialCash: '', initialBalance: '' });
   const [req, setReq] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export function CreateAccountPage() {
     if (!requestId) return;
     adminApi.get(`/requests/${requestId}`).then(({ item }) => {
       setReq(item);
-      setF((x) => ({ ...x, fullName: item.fullName, phone: item.phone || '', email: item.email || '' }));
+      setF((x) => ({ ...x, fullName: item.fullName }));
     }).catch((e) => setErr(e.message));
   }, [requestId]);
 
@@ -60,7 +60,7 @@ export function CreateAccountPage() {
           <button type="button" className="btn btn-blue" onClick={async () => (await copyText(info)) && toast('คัดลอกข้อมูลเข้าสู่ระบบแล้ว')}><IconCopy size={18} /> คัดลอกข้อมูลสำหรับเข้าสู่ระบบ</button>
           <div className="row-2">
             <Link className="btn btn-ghost" to={`/admin/accounts/${created.account.id}`}>ดูบัญชี</Link>
-            <button type="button" className="btn btn-green" onClick={() => { setCreated(null); setReq(null); setF({ fullName: '', phone: '', email: '', pin: randomPin(), initialCash: '', initialBalance: '' }); }}>สร้างบัญชีถัดไป</button>
+            <button type="button" className="btn btn-green" onClick={() => { setCreated(null); setReq(null); setF({ fullName: '', pin: randomPin(), initialCash: '', initialBalance: '' }); }}>สร้างบัญชีถัดไป</button>
           </div>
         </div>
       </div>
@@ -70,13 +70,9 @@ export function CreateAccountPage() {
   return (
     <div className="narrow-admin stack-lg">
       <h1 className="admin-title">สร้างบัญชีใหม่</h1>
-      {req && <div className="card note-card">สร้างจากคำขอ #{req.id} ของ <strong>{req.fullName}</strong> ({req.phone}){req.details && <div className="small muted">“{req.details}”</div>}</div>}
+      {req && <div className="card note-card">สร้างจากคำขอ #{req.id} ของ <strong>{req.fullName}</strong>{req.details && <div className="small muted">“{req.details}”</div>}</div>}
       <form className="card stack" onSubmit={submit}>
         <div className="field"><label htmlFor="c-name">ชื่อเจ้าของบัญชี *</label><input id="c-name" className="input" maxLength={100} value={f.fullName} onChange={set('fullName')} /></div>
-        <div className="row-2">
-          <div className="field"><label htmlFor="c-phone">เบอร์ติดต่อ</label><input id="c-phone" className="input" value={f.phone} onChange={set('phone')} /></div>
-          <div className="field"><label htmlFor="c-email">อีเมล</label><input id="c-email" className="input" value={f.email} onChange={set('email')} /></div>
-        </div>
         <div className="field"><label htmlFor="c-pin">PIN เริ่มต้น (6 หลัก) *</label>
           <div className="input-wrap"><input id="c-pin" className="input mono" inputMode="numeric" value={f.pin} onChange={set('pin')} />
             <button type="button" className="input-icon-btn text" onClick={() => setF({ ...f, pin: randomPin() })}>สุ่มใหม่</button></div></div>

@@ -99,13 +99,11 @@ export function userRouter(db) {
   r.post('/account-requests', requestLimiter, (req, res) => {
     const body = parse(z.object({
       fullName: z.string().trim().min(2, 'กรุณากรอกชื่อ-นามสกุล').max(100),
-      phone: z.string().trim().regex(/^0\d{8,9}$/, 'เบอร์ติดต่อไม่ถูกต้อง (เช่น 0812345678)'),
-      email: z.union([z.literal(''), z.email('อีเมลไม่ถูกต้อง').max(120)]).optional(),
       details: z.string().trim().max(500).optional(),
     }), req.body);
     const id = db.transaction(() => {
       const info = db.prepare('INSERT INTO account_requests (full_name, phone, email, details) VALUES (?, ?, ?, ?)')
-        .run(body.fullName, body.phone, body.email || null, body.details || null);
+        .run(body.fullName, '', null, body.details || null);
       createNotification(db, { type: 'account_request', message: `คำขอเปิดบัญชีใหม่จาก ${body.fullName}`, refType: 'account_request', refId: info.lastInsertRowid });
       return info.lastInsertRowid;
     })();

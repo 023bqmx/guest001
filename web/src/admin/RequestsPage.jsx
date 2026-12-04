@@ -41,8 +41,6 @@ export function RequestsPage() {
             <article key={r.id} id={`req-${r.id}`} className={`card request-card ${focus === r.id ? 'focus' : ''}`}>
               <div className="title-row"><strong>#{r.id} {r.fullName}</strong><StatusTag s={r.status} /></div>
               <dl className="kv compact">
-                <div><dt>เบอร์ติดต่อ</dt><dd>{r.phone}</dd></div>
-                <div><dt>อีเมล</dt><dd>{r.email || '—'}</dd></div>
                 <div><dt>วันที่ส่งคำขอ</dt><dd>{thaiDateTime(r.createdAt)}</dd></div>
                 {r.details && <div><dt>รายละเอียด</dt><dd>{r.details}</dd></div>}
                 {r.reviewedBy && <div><dt>พิจารณาโดย</dt><dd>{r.reviewedBy} · {thaiDateTime(r.reviewedAt)}</dd></div>}

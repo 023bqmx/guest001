@@ -124,8 +124,8 @@ test('admin API is protected; users cannot call it', async () => {
 
 test('account request → notification → admin creates account → first login forces PIN change', async () => {
   const pub = client(S.base); await pub.init();
-  assert.equal((await pub.post('/account-requests', { fullName: 'ส้ม', phone: '123' })).status, 400);
-  const rq = await pub.post('/account-requests', { fullName: 'ส้ม จี๊ดจ๊าด', phone: '0812345678', email: '' });
+  assert.equal((await pub.post('/account-requests', { fullName: 'ส' })).status, 400);
+  const rq = await pub.post('/account-requests', { fullName: 'ส้ม จี๊ดจ๊าด' });
   assert.equal(rq.status, 201);
   const admin = makeAdmin(S.db, 'mgr', 'manager-pass-123');
   const ac = await loginAdmin(S.base, admin);
