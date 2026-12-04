@@ -75,3 +75,15 @@ transactions, ledger_entries และ audit_logs มี trigger ห้าม UP
 ## ต่อยอด
 - แจ้งเตือนผ่าน Email/Telegram: เพิ่มใน `createNotification()` โดยอ่าน token จาก env
 - ย้ายไป PostgreSQL: แทนที่ `db.js` และ `SqliteStore` โดยคง service layer เดิม
+
+## Deploy: Netlify (หน้าเว็บ) + Railway (API + ฐานข้อมูล)
+**Railway**
+1. New Project → Deploy from GitHub repo นี้ (ใช้ `Dockerfile` ผ่าน `railway.json`)
+2. เพิ่ม Volume mount ที่ `/app/data`
+3. ตั้ง Variables: `SESSION_SECRET` (สุ่ม 64 ตัว), `DB_PATH=/app/data/bom.db`, `TRUST_PROXY=2`, `COOKIE_SECURE=true`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (สร้าง Admin คนแรกตอนเริ่มระบบครั้งแรก)
+4. Generate Domain แล้วจดโดเมนไว้ เช่น `bom-api.up.railway.app`
+
+**Netlify**
+1. Import repo นี้ (build/publish อ่านจาก `netlify.toml`)
+2. แก้ `BACKEND_URL` ใน `netlify.toml` เป็นโดเมน Railway แล้ว commit
+3. หน้าเว็บเรียก `/api/*` ผ่าน proxy ของ Netlify จึงเป็น same-origin ทำให้ cookie และ CSRF ทำงานได้ตามปกติ

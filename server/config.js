@@ -19,7 +19,8 @@ export const config = {
   dbPath: env.DB_PATH || path.resolve('data', 'bom.db'),
   sessionSecret: sessionSecret(),
   cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : isProd,
-  trustProxy: env.TRUST_PROXY || false,
+  // number = hop count (e.g. 2 for Netlify proxy -> Railway edge), otherwise passed to Express as-is
+  trustProxy: !env.TRUST_PROXY ? false : /^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY,
   userSessionMinutes: Number(env.USER_SESSION_MINUTES || 15),
   adminSessionMinutes: Number(env.ADMIN_SESSION_MINUTES || 30),
   maxPinAttempts: Number(env.MAX_PIN_ATTEMPTS || 5),

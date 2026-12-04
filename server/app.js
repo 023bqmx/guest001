@@ -23,6 +23,7 @@ export function createApp(db) {
       },
     },
   }));
+  app.get('/healthz', (_req, res) => res.json({ ok: true }));
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use('/api', express.json({ limit: '20kb' }));
   app.use('/api', apiLimiter);
