@@ -34,13 +34,18 @@ export function PageHeader({ title, back = -1, right, onBack }) {
 
 export function Modal({ open, onClose, title, children, className = '' }) {
   const ref = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  // Depends on `open` only: parents pass a new onClose every render, and re-running this
+  // on each keystroke used to steal focus from the input being typed in.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === 'Escape' && onClose?.();
+    const onKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
     window.addEventListener('keydown', onKey);
-    ref.current?.querySelector('input,button')?.focus();
+    const root = ref.current;
+    (root?.querySelector('input,textarea,select') || root?.querySelector('button'))?.focus();
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>

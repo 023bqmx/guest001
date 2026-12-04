@@ -13,7 +13,7 @@ if (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD && !db.prepare('SEL
   console.log(`Created first admin "${process.env.ADMIN_USERNAME}" from environment variables`);
 }
 const app = createApp(db);
-const server = app.listen(config.port, () => console.log(`Bom bank simulator running on http://localhost:${config.port}`));
+const server = app.listen(config.port, () => console.log(`Book Banking simulator running on http://localhost:${config.port}`));
 const shutdown = () => server.close(() => { db.close(); process.exit(0); });
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

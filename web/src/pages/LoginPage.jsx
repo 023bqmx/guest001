@@ -71,7 +71,7 @@ export function LoginPage() {
         <Cloud className="cloud cloud-a" /><Cloud className="cloud cloud-b" />
         <div className="brand">
           <div className="brand-logo"><Smiley size={84} /></div>
-          <h1>Bom Bank</h1>
+          <h1>Book Banking</h1>
           <p>กระเป๋าเงินจำลองแสนอบอุ่น</p>
         </div>
       </div>

@@ -42,7 +42,7 @@ export function CreateAccountPage() {
   };
 
   if (created) {
-    const info = `Bom Bank\nชื่อบัญชี: ${created.account.fullName}\nเลขบัญชี: ${created.account.accountNumber}\nPIN เริ่มต้น: ${created.initialPin}\n(ระบบจะให้เปลี่ยน PIN เมื่อเข้าสู่ระบบครั้งแรก)`;
+    const info = `Book Banking\nชื่อบัญชี: ${created.account.fullName}\nเลขบัญชี: ${created.account.accountNumber}\nPIN เริ่มต้น: ${created.initialPin}\n(ระบบจะให้เปลี่ยน PIN เมื่อเข้าสู่ระบบครั้งแรก)`;
     return (
       <div className="narrow-admin">
         <div className="card success-card">

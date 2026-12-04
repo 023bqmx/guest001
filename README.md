@@ -1,4 +1,4 @@
-# Bom Bank: ระบบธนาคารจำลอง (Digital Banking / E-Wallet Simulator)
+# Book Banking: ระบบธนาคารจำลอง (Digital Banking / E-Wallet Simulator)
 
 > ระบบจำลองเพื่อการเรียนรู้ ไม่เชื่อมต่อธนาคารจริง ไม่รับฝากเงินจริง และไม่ประมวลผลการชำระเงินจริง
 

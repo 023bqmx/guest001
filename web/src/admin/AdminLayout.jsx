@@ -63,7 +63,7 @@ export function AdminLayout() {
   return (
     <div className="admin-shell">
       <aside className={`admin-side ${drawer ? 'open' : ''}`}>
-        <div className="admin-brand"><Smiley size={40} /><div><strong>Bom Bank</strong><span className="small muted">Admin Console</span></div></div>
+        <div className="admin-brand"><Smiley size={40} /><div><strong>Book Banking</strong><span className="small muted">Admin Console</span></div></div>
         <nav>{MENU.map(({ to, label, Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => `side-link${isActive ? ' active' : ''}`}><Icon size={22} />{label}</NavLink>
         ))}</nav>
