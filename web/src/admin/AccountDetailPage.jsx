@@ -1,10 +1,45 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { adminApi, newIdemKey } from '../api.js';
 import { baht, thaiDateTime, cleanAmount, amountNum, withCommas, copyText } from '../format.js';
 import { Spinner, ErrorText, Modal, useToast } from '../components/ui.jsx';
 import { StatusTag, TxnTable } from './common.jsx';
 import { IconBack, IconCopy } from '../components/Icons.jsx';
+
+function DeleteAccountButton({ account }) {
+  const toast = useToast();
+  const nav = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const matches = typed.replace(/\D/g, '') === account.accountNumber.replace(/\D/g, '');
+  const close = () => { if (!busy) { setOpen(false); setTyped(''); setErr(''); } };
+  const submit = async () => {
+    setBusy(true); setErr('');
+    try {
+      await adminApi.post(`/accounts/${account.id}/delete`, { confirmAccountNumber: typed });
+      toast(`ลบบัญชี ${account.accountNumber} แล้ว`);
+      nav('/admin/accounts', { replace: true });
+    } catch (e) { setErr(e.message); setBusy(false); }
+  };
+  return (
+    <>
+      <button type="button" className="btn btn-red btn-block" onClick={() => setOpen(true)}>ลบบัญชี</button>
+      <Modal open={open} onClose={close} title="ลบบัญชีถาวร">
+        <div className="stack">
+          <p>บัญชี <strong>{account.fullName}</strong> ({account.accountNumber}) และประวัติทั้งหมดของบัญชีนี้จะถูกลบถาวร กู้คืนไม่ได้</p>
+          <p className="small muted">รายการโอนกับบัญชีอื่นจะยังอยู่ในประวัติของบัญชีปลายทาง เพื่อให้ยอดเงินของเขาถูกต้อง</p>
+          <div className="field"><label htmlFor="del-confirm">พิมพ์เลขบัญชี {account.accountNumber} เพื่อยืนยัน</label>
+            <input id="del-confirm" className="input mono" inputMode="numeric" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} /></div>
+          <ErrorText>{err}</ErrorText>
+          <div className="row-2"><button type="button" className="btn btn-ghost" onClick={close}>ยกเลิก</button>
+            <button type="button" className="btn btn-red" disabled={busy || !matches} onClick={submit}>{busy ? <Spinner /> : 'ลบถาวร'}</button></div>
+        </div>
+      </Modal>
+    </>
+  );
+}
 
 function AdjustForm({ account, onDone }) {
   const toast = useToast();
@@ -112,6 +147,7 @@ export function AccountDetailPage() {
             <button type="button" className={`btn ${a.status === 'active' ? 'btn-red' : 'btn-green'}`} onClick={() => setStatusModal(true)}>{a.status === 'active' ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}</button>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={resetPin}>รีเซ็ต PIN / ปลดล็อก</button>
           </div>
+          <DeleteAccountButton account={a} />
         </section>
         <AdjustForm account={a} onDone={load} />
       </div>

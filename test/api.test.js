@@ -165,3 +165,35 @@ test('admin adjustment creates new records, logs admin, refuses negative result'
   const filtered = (await ac.get(`/transactions?type=adjustment&q=${u.acc}`)).data;
   assert.equal(filtered.total, 1);
 });
+
+test('admin deletes an account: its history goes, the other side of transfers stays', async () => {
+  const admin = makeAdmin(S.db, 'deleter', 'deleter-pass-1');
+  const ac = await loginAdmin(S.base, admin);
+  const a = makeUser(S.db, { name: 'จะถูกลบ', balance: 500, cash: 100 });
+  const b = makeUser(S.db, { name: 'คู่โอน', balance: 0 });
+  const ca = await loginUser(S.base, a);
+  assert.equal((await ca.post('/deposit', { amount: 50, pin: a.pin })).status, 200);
+  assert.equal((await ca.post('/transfer', { toAccount: b.acc, amount: 200, pin: a.pin })).status, 200);
+  await ac.post(`/accounts/${a.id}/adjust`, { wallet: 'account', direction: 'credit', amount: 10, reason: 'ทดสอบก่อนลบ' });
+  assert.equal((await ac.post(`/accounts/${a.id}/delete`, { confirmAccountNumber: b.acc })).data.code, 'CONFIRM_MISMATCH');
+  const r = await ac.post(`/accounts/${a.id}/delete`, { confirmAccountNumber: a.acc });
+  assert.equal(r.status, 200);
+  assert.equal(S.db.prepare('SELECT COUNT(*) n FROM users WHERE id = ?').get(a.id).n, 0);
+  assert.equal(S.db.prepare('SELECT COUNT(*) n FROM ledger_entries WHERE user_id = ?').get(a.id).n, 0);
+  assert.equal(S.db.prepare('SELECT COUNT(*) n FROM transactions WHERE sender_id = ? OR receiver_id = ?').get(a.id, a.id).n, 0);
+  assert.equal(S.db.prepare('SELECT COUNT(*) n FROM audit_logs WHERE target_user_id = ?').get(a.id).n, 0);
+  assert.equal((await ca.get('/me')).status, 401);
+  // B keeps its incoming transfer and balance
+  const cb = await loginUser(S.base, b);
+  const hb = (await cb.get('/me/transactions')).data.items;
+  assert.equal(hb.length, 1); assert.equal(hb[0].title, 'รับโอนจาก จะถูกลบ');
+  assert.equal(bal(b.id).a, 20000);
+  assert.ok(S.db.prepare("SELECT 1 FROM audit_logs WHERE action = 'ACCOUNT_DELETE'").get());
+  assert.equal(S.db.prepare('SELECT COUNT(*) n FROM account_purge').get().n, 0);
+  // protections are back on for everyone else
+  assert.throws(() => S.db.prepare('DELETE FROM ledger_entries WHERE user_id = ?').run(b.id), /immutable/);
+  assert.throws(() => S.db.prepare('DELETE FROM transactions').run(), /immutable/);
+  assert.throws(() => S.db.prepare('UPDATE transactions SET receiver_id = NULL').run(), /immutable/);
+  assert.throws(() => S.db.prepare('DELETE FROM audit_logs').run(), /immutable/);
+  assert.equal((await ac.get(`/transactions?q=${b.acc}`)).status, 200);
+});

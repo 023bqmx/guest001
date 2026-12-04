@@ -103,12 +103,33 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 -- financial history and audit trail are append-only
-CREATE TRIGGER IF NOT EXISTS trg_txn_no_update BEFORE UPDATE ON transactions BEGIN SELECT RAISE(ABORT, 'transactions are immutable'); END;
-CREATE TRIGGER IF NOT EXISTS trg_txn_no_delete BEFORE DELETE ON transactions BEGIN SELECT RAISE(ABORT, 'transactions are immutable'); END;
+-- Exception: while a user id sits in account_purge (only inside the admin "delete account"
+-- DB transaction), that account's own rows may be removed and its id detached from shared transfers.
+CREATE TABLE IF NOT EXISTS account_purge (user_id INTEGER PRIMARY KEY);
+DROP TRIGGER IF EXISTS trg_txn_no_update;
+DROP TRIGGER IF EXISTS trg_txn_no_delete;
+DROP TRIGGER IF EXISTS trg_ledger_no_delete;
+DROP TRIGGER IF EXISTS trg_audit_no_delete;
+CREATE TRIGGER trg_txn_no_update BEFORE UPDATE ON transactions
+  WHEN NOT coalesce((
+    (NEW.sender_id IS NULL AND OLD.sender_id IN (SELECT user_id FROM account_purge) OR NEW.sender_id IS OLD.sender_id)
+    AND (NEW.receiver_id IS NULL AND OLD.receiver_id IN (SELECT user_id FROM account_purge) OR NEW.receiver_id IS OLD.receiver_id)
+    AND NEW.id = OLD.id AND NEW.ref = OLD.ref AND NEW.type = OLD.type AND NEW.amount = OLD.amount
+    AND NEW.description IS OLD.description AND NEW.note IS OLD.note AND NEW.admin_id IS OLD.admin_id
+    AND NEW.idempotency_key IS OLD.idempotency_key AND NEW.created_at = OLD.created_at
+    AND (NEW.sender_id IS NOT OLD.sender_id OR NEW.receiver_id IS NOT OLD.receiver_id)), 0)
+  BEGIN SELECT RAISE(ABORT, 'transactions are immutable'); END;
+CREATE TRIGGER trg_txn_no_delete BEFORE DELETE ON transactions
+  WHEN NOT coalesce(OLD.sender_id IN (SELECT user_id FROM account_purge), 0) AND NOT coalesce(OLD.receiver_id IN (SELECT user_id FROM account_purge), 0)
+  BEGIN SELECT RAISE(ABORT, 'transactions are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS trg_ledger_no_update BEFORE UPDATE ON ledger_entries BEGIN SELECT RAISE(ABORT, 'ledger is immutable'); END;
-CREATE TRIGGER IF NOT EXISTS trg_ledger_no_delete BEFORE DELETE ON ledger_entries BEGIN SELECT RAISE(ABORT, 'ledger is immutable'); END;
+CREATE TRIGGER trg_ledger_no_delete BEFORE DELETE ON ledger_entries
+  WHEN OLD.user_id NOT IN (SELECT user_id FROM account_purge)
+  BEGIN SELECT RAISE(ABORT, 'ledger is immutable'); END;
 CREATE TRIGGER IF NOT EXISTS trg_audit_no_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit log is immutable'); END;
-CREATE TRIGGER IF NOT EXISTS trg_audit_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit log is immutable'); END;
+CREATE TRIGGER trg_audit_no_delete BEFORE DELETE ON audit_logs
+  WHEN OLD.target_user_id IS NULL OR OLD.target_user_id NOT IN (SELECT user_id FROM account_purge)
+  BEGIN SELECT RAISE(ABORT, 'audit log is immutable'); END;
 `;
 
 export function openDb(file = config.dbPath) {

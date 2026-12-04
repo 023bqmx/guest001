@@ -171,6 +171,35 @@ export function adminRouter(db) {
     res.json({ account: accountView(getUser(u.id)) });
   });
 
+  // Permanently delete an account and everything recorded about it. Transfers with other
+  // accounts stay in the other account's history (their balances depend on them) with this side detached.
+  r.post('/accounts/:id/delete', (req, res) => {
+    const u = getUser(req.params.id);
+    const body = parse(z.object({ confirmAccountNumber: z.string().trim() }), req.body);
+    if (body.confirmAccountNumber.replace(/\D/g, '') !== u.account_number) {
+      throw new AppError(400, 'เลขบัญชีที่ยืนยันไม่ตรงกับบัญชีนี้', 'CONFIRM_MISMATCH');
+    }
+    db.transaction(() => {
+      db.prepare('INSERT INTO account_purge (user_id) VALUES (?)').run(u.id);
+      db.prepare('DELETE FROM ledger_entries WHERE user_id = ?').run(u.id);
+      const txns = db.prepare('SELECT id FROM transactions WHERE sender_id = ? OR receiver_id = ?').all(u.id, u.id);
+      const othersUse = db.prepare('SELECT 1 FROM ledger_entries WHERE transaction_id = ? LIMIT 1');
+      for (const t of txns) {
+        if (othersUse.get(t.id)) {
+          db.prepare('UPDATE transactions SET sender_id = CASE WHEN sender_id = ? THEN NULL ELSE sender_id END, receiver_id = CASE WHEN receiver_id = ? THEN NULL ELSE receiver_id END WHERE id = ?').run(u.id, u.id, t.id);
+        } else {
+          db.prepare('DELETE FROM transactions WHERE id = ?').run(t.id);
+        }
+      }
+      db.prepare('DELETE FROM audit_logs WHERE target_user_id = ?').run(u.id);
+      db.prepare("DELETE FROM sessions WHERE json_extract(sess, '$.userId') = ?").run(u.id);
+      db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+      db.prepare('DELETE FROM account_purge WHERE user_id = ?').run(u.id);
+      audit(db, req, 'ACCOUNT_DELETE', null, `ลบบัญชี ${formatAccountNumber(u.account_number)} (${u.full_name}) พร้อมประวัติทั้งหมด`);
+    })();
+    res.json({ ok: true });
+  });
+
   r.post('/accounts/:id/reset-pin', async (req, res) => {
     const u = getUser(req.params.id);
     let pin;
