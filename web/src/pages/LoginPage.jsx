@@ -72,7 +72,6 @@ export function LoginPage() {
         <div className="brand">
           <div className="brand-logo"><Smiley size={84} /></div>
           <h1>Book Banking</h1>
-          <p>กระเป๋าเงินจำลองแสนอบอุ่น</p>
         </div>
       </div>
       <form className="card login-card stack" onSubmit={submit}>
@@ -87,7 +86,6 @@ export function LoginPage() {
         <button className="btn btn-green btn-lg" disabled={!valid || busy}>{busy ? <Spinner /> : <><IconLock size={22} /> เข้าสู่ระบบ</>}</button>
         <p className="center muted">ยังไม่มีบัญชี? <Link to="/request-account" className="link">ขอเปิดบัญชีใหม่</Link></p>
       </form>
-      <p className="disclaimer">ระบบจำลองเพื่อการเรียนรู้ ไม่เชื่อมต่อธนาคารจริงและไม่มีการรับเงินจริง</p>
       <button type="button" className="fab-gear" onClick={() => setAdminOpen(true)} aria-label="ตั้งค่า / ผู้ดูแลระบบ"><IconGear size={26} /></button>
       <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
