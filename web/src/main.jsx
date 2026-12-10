@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './styles.css';
 import { SessionProvider } from './session.jsx';
 import { ToastProvider } from './components/ui.jsx';
+import { SupportFab } from './components/Support.jsx';
 import { UserLayout } from './components/UserLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RequestAccountPage } from './pages/RequestAccountPage.jsx';
@@ -53,6 +54,7 @@ createRoot(document.getElementById('root')).render(
             </SessionProvider>
           } />
         </Routes>
+        <SupportFab />
       </ToastProvider>
     </BrowserRouter>
   </StrictMode>,

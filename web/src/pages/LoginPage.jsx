@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, adminApi } from '../api.js';
 import { useSession } from '../session.jsx';
 import { maskAccount, digitsOnly } from '../format.js';
-import { Smiley, Cloud, IconGear, IconLock, IconHeart } from '../components/Icons.jsx';
+import { Smiley, Cloud, IconGear, IconLock } from '../components/Icons.jsx';
 import { PinInput, ErrorText, Modal, Spinner } from '../components/ui.jsx';
 
 function AdminLoginModal({ open, onClose }) {
@@ -42,19 +42,6 @@ function AdminLoginModal({ open, onClose }) {
   );
 }
 
-function SupportModal({ open, onClose }) {
-  return (
-    <Modal open={open} onClose={onClose} title="สนับสนุนผู้พัฒนา" className="support-modal">
-      <div className="stack support-body">
-        <p className="center muted support-lead">ขอบคุณที่ใช้ Book Banking นะ ถ้าชอบแอปนี้ เลี้ยงขนมผู้พัฒนาได้ด้วยการสแกน QR ด้านล่างเลย</p>
-        <div className="support-qr"><img src="/support-qr.png" alt="QR Code สำหรับสนับสนุนผู้พัฒนา" width="600" height="592" /></div>
-        <p className="center strong support-thanks">ทุกการสนับสนุนคือกำลังใจ ขอบคุณมาก ๆ เลย 💛</p>
-        <button type="button" className="btn btn-ghost" onClick={onClose}>ปิด</button>
-      </div>
-    </Modal>
-  );
-}
-
 export function LoginPage() {
   const { user, setUser } = useSession();
   const nav = useNavigate();
@@ -63,7 +50,6 @@ export function LoginPage() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
 
   if (user) return <Navigate to={user.mustChangePin ? '/change-pin' : '/'} replace />;
   const valid = digitsOnly(acc).length === 10 && pin.length === 6;
@@ -101,8 +87,6 @@ export function LoginPage() {
         <p className="center muted">ยังไม่มีบัญชี? <Link to="/request-account" className="link">ขอเปิดบัญชีใหม่</Link></p>
       </form>
       <button type="button" className="fab-gear" onClick={() => setAdminOpen(true)} aria-label="ตั้งค่า / ผู้ดูแลระบบ"><IconGear size={26} /></button>
-      <button type="button" className="fab-support" onClick={() => setSupportOpen(true)} aria-label="สนับสนุนผู้พัฒนา" title="สนับสนุนผู้พัฒนา"><IconHeart size={26} /></button>
-      <SupportModal open={supportOpen} onClose={() => setSupportOpen(false)} />
       <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
   );
